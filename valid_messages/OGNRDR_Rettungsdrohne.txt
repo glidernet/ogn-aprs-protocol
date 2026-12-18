@@ -1,0 +1,9 @@
+# The following beacons are examples of the Rettungsdrohne APRS format, tocall OGNRDR.
+# The feeder forwards the positions of rescue drones from a fleet system.
+# source: https://github.com/glidernet/ogn-aprs-protocol (Rettungsdrohne_APRS_format.md)
+#
+# These are the sentences the feeder SENDS (path ending in qOR).
+# Addresses and positions are invented.
+RDRB3A7C1>OGNRDR,qOR:/180412h5014.04N/00735.47E'000/000/A=001414 !W76! id37B3A7C1
+RDRB3A7C1>OGNRDR,qOR:/180513h5014.34N/00735.68E'024/019/A=001430 !W78! id37B3A7C1
+RDRB9D204>OGNRDR,qOR:/180540h5012.70N/00736.51E'275/008/A=001319 !W63! id37B9D204
