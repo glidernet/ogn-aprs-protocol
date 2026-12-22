@@ -1,0 +1,17 @@
+# The following beacons are examples of the SkyNav APRS format, tocall OGNSKN.
+# SkyNav (https://skynav.co.in) is a paragliding / hang gliding flight computer app;
+# the SkyNav server forwards the positions of pilots who opted in over one APRS-IS connection.
+# source: https://github.com/glidernet/ogn-aprs-protocol
+#
+# These are the sentences the SkyNav server SENDS (path ending in qOR).
+# Clients receive them as ...,qAS,SKYNAV:
+SKNA51E3C>OGNSKN,qOR:/084000h1847.11N/07327.12Eg245/015/A=004429 !W86! id1FA51E3C +413fpm FNT11 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/084020h1847.16N/07327.19Eg075/014/A=004587 !W62! id1FA51E3C +315fpm FNT11 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/085500h1848.61N/07330.06Eg092/021/A=002969 !W26! id1FA51E3C -217fpm FNT11 Name="Asha Rao"
+SKNA5C0D1>OGNSKN,qOR:/084040h1847.40N/07326.51Eg180/018/A=003970 !W64! id1BA5C0D1 +079fpm FNT11 Name="Vikram S"
+SKNA51E3C>OGNSKN,qOR:/092000h1849.80N/07332.41Eg360/000/A=002034 !W62! id1FA51E3C +000fpm FNT79 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/092100h1849.80N/07332.41Eg360/000/A=002034 !W62! id1FA51E3C +000fpm FNT78 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/092200h1849.83N/07332.45Eg030/002/A=002028 !W04! id1FA51E3C +000fpm FNT71 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/092300h1849.79N/07332.38Eg360/000/A=002037 !W48! id1FA51E3C +000fpm FNT7D Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/092400h1849.79N/07332.38Eg360/000/A=002037 !W48! id1FA51E3C +000fpm FNT7E Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/094000h1850.41N/07333.65Ez120/023/A=001969 !W20! id3BA51E3C +000fpm FNT72 Name="Asha Rao"
