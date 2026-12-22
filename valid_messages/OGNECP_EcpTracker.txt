@@ -1,0 +1,19 @@
+# The following beacons are examples of the Escola Catalana de Parapent Tracker APRS format, tocall OGNECP.
+# Tracker EscolaParapent.cat is a native iOS/Android paragliding flight computer and live-tracking app.
+# Its backend server forwards opted-in paraglider positions over a single APRS-IS connection (login ECPTRK).
+# source: https://github.com/glidernet/ogn-aprs-protocol (EcpTracker_APRS_format.md)
+#
+# These are the sentences the ECP Tracker server SENDS (path ending in qOR).
+# Clients receive them as ...,qAR,ECPTRK: or ...,qAS,ECPTRK:
+#
+# Callsign ECP + 6-hex OGN device address (address type 3).
+# id1F: aircraft type 7 (paraglider), address type 3 (OGN), stealth 0, no-track 0.
+# Timestamp HHMMSSh is the exact UTC measurement time of the GNSS fix.
+# Altitude A= is height above geoid (AMSL) in feet.
+#
+# Synthetic Bergueda / Catalan Pyrenees examples: thermalling, gliding, strong climb, landed.
+#
+ECPE14A2B>OGNECP,qOR:/121504h4204.87N/00148.99Eg185/018/A=004659 !W20! id1FE14A2B +354fpm +2.5rot gps4x6
+ECPE14A2B>OGNECP,qOR:/121524h4204.76N/00148.95Eg192/021/A=004780 !W41! id1FE14A2B -216fpm +0.0rot gps4x6
+ECPE27B9C>OGNECP,qOR:/121610h4208.15N/00151.40Eg045/015/A=005912 !W35! id1FE27B9C +492fpm -3.0rot gps3x5
+ECPE14A2B>OGNECP,qOR:/124200h4204.12N/00149.10Eg000/000/A=002198 !W14! id1FE14A2B +000fpm +0.0rot gps5x8
