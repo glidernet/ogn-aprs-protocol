@@ -1,0 +1,29 @@
+# The following beacons are examples of the Darkstar APRS format, tocall OGNDKS.
+# A phone app for paraglider and hang glider pilots in UK flying clubs; the
+# Darkstar server forwards the phone's own fixes over one APRS-IS connection.
+# source: https://github.com/glidernet/ogn-aprs-protocol
+#
+# These are the sentences the server SENDS (path ending in qOR).
+# Clients receive them as ...,qAS,DARKSTAR:
+#
+# Made-up flights and addresses, not captured traffic: do not transmit them.
+#
+# Callsign DKS + an OGN address (address type 3) for a pilot with no radio
+# device, or FLR / FNT + the pilot's own FLARM or FANET address (type 2).
+# id1F is a paraglider and id1B a hang glider with an OGN address, id1E a
+# paraglider with a FLARM or FANET address.
+#
+# In order: a paraglider in a thermal and then on a glide, one sentence every
+# 20 seconds; a paraglider with a FLARM address; a paraglider with a FANET
+# address; a hang glider whose phone gave no climb.
+#
+# Signal strength, frequency offset and error count are absent: nothing was
+# received by radio. The turn rate is absent because the phone does not send it.
+#
+DKSB3A71C>OGNDKS,qOR:/131020h5053.11N/00006.24Wg041/017/A=001523 !W42! id1FB3A71C +295fpm gps5x8
+DKSB3A71C>OGNDKS,qOR:/131040h5053.14N/00006.17Wg168/015/A=001624 !W07! id1FB3A71C +315fpm gps5x8
+DKSB3A71C>OGNDKS,qOR:/131100h5053.10N/00006.15Wg287/016/A=001722 !W63! id1FB3A71C +276fpm gps4x7
+DKSB3A71C>OGNDKS,qOR:/132200h5053.62N/00004.10Wg078/024/A=002205 !W18! id1FB3A71C -236fpm gps4x6
+FLRDF2A61>OGNDKS,qOR:/132210h5052.94N/00007.03Wg255/019/A=001102 !W55! id1EDF2A61 -118fpm gps6x9
+FNT07B21C>OGNDKS,qOR:/132215h5053.02N/00006.71Wg092/018/A=001240 !W29! id1E07B21C +059fpm gps5x8
+DKSB4C20E>OGNDKS,qOR:/132220h5053.30N/00005.52Wg110/028/A=001870 !W70! id1BB4C20E gps8x12
