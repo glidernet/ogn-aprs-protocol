@@ -52,6 +52,7 @@ OGNXCS      	for the XCSoar Cloud          		https://xcsoar.org/
 OGNSIG      	for the SkySignals app        		https://skysignals.app/
 OGNUPH      	for the Uphere app            		https://uphere.app/
 OGNSIT      	for the SITACO drone platform 		https://sitaco.de/
+OGNMIX      	for the Nmea Mixer app         		https://nmeamixer.dev4c.fr/
 OGNDSC          Drone Sky Check Traffic V2 Remote ID (proposed)    DSC_TrafficV2.md
 
 
