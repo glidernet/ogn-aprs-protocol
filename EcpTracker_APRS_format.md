@@ -64,38 +64,40 @@ the form APRS clients **receive** (`qAS,ECPTRK`).
   updates up to at most 1 position per second.
 * On the ground (post-landing while session open): about 1 position per minute.
 
-## 4 Identity
+## 4 Identity (Hybrid Model)
 
-* **Self-assigned OGN address (persistent across flights)**: for phone-only
-  pilots without a connected FLARM/ICAO radio, ECP assigns each pilot a 24-bit
-  OGN address (address type `3`, callsign `ECP<HEX>`) **once, on their first
-  confirmed takeoff** (never on app install, ground use, hiking, or retrieve
-  driving, so non-flying users never consume addresses) and persists it on
-  their account so **the address stays the same across all subsequent flights
-  and sessions** (never rotated).
-* **Address range**: self-assigned OGN addresses are drawn from
-  **`F10000`–`F4FFFF`** (262,144 addresses), strictly outside ICAO country and
-  reserved blocks (`000000`–`F07FFF`), FLARM blocks (`D0`/`DD`/`DE`/`DF`), and
-  FANET blocks (`FC`/`FD`/`FE`). Before adopting a new address for a pilot, the
-  backend checks `ddb.glidernet.org` (and its own registry) and skips any
-  address already present in the Device Database. Once adopted, the address is
-  kept permanently so the pilot may register it at `https://ddb.glidernet.org/`
-  as device type `O` (OGN).
 * **Connected FLARM/ICAO hardware over BLE**: when the pilot flies with a
   connected BLE variometer that answers `$PFLAC,R,RADIOID` (for example an XC
   Tracer with FLARM), the app reads the hardware radio address and address type
   (`2` FLARM or `1` ICAO) directly from the device (never a hand-typed guess)
-  and forwards it while the BLE link stays up. The backend then emits using
-  that address with the matching callsign prefix (`FLR<HEX>`, `id1E<HEX>` for
+  and forwards it while the BLE link stays up. The backend emits using that
+  address with the matching callsign prefix (`FLR<HEX>`, `id1E<HEX>` for
   paraglider FLARM; `ICA<HEX>`, `id1D<HEX>` for ICAO) so ground-station RF
   receptions and internet positions merge under one aircraft identity. If the
-  BLE link drops, the hardware address is cleared immediately and publishing
-  reverts to the pilot's persistent OGN address.
+  BLE link drops, the hardware address is cleared immediately.
+* **DDB-verified OGN address (`address_type = 3`, `id1F<HEX>`)**: ECP only
+  emits `address_type = 3` (OGN) once the pilot's 6-hex address is **verified
+  as registered in `ddb.glidernet.org` with `device_type = O`** (checked
+  against the daily DDB refresh). On a pilot's first confirmed takeoff (never
+  on app install, ground use, hiking, or retrieve driving), ECP suggests a free
+  address from **`F10000`–`F4FFFF`** (262,144 addresses, strictly outside ICAO
+  `000000`–`F07FFF`, FLARM `D0`/`DD`/`DE`/`DF`, and FANET `FC`/`FD`/`FE`,
+  pre-checked against the DDB), and pilots can also enter any pre-existing OGN
+  ID they already registered on `ddb.glidernet.org`. The profile guides pilots
+  step by step with direct links to `https://ddb.glidernet.org/?a=u` and
+  `https://ddb.glidernet.org/` to register as device type `O`.
+* **Unregistered phone-only fallback (`address_type = 0`, `id1C<HEX>`)**: while
+  a phone-only pilot has not yet registered their ID in `ddb.glidernet.org`,
+  the backend emits with **`address_type = 0` (random / non-DDB)** and
+  callsign `ECP<HEX>` using an address strictly inside `F10000`–`F4FFFF`
+  (never claiming `address_type = 3` and never transmitting an unverified
+  address outside `F10000`–`F4FFFF`), so recreational paragliders remain visible
+  for safety without colliding with the DDB-managed OGN namespace.
 * **DDB privacy**: the backend refreshes `ddb.glidernet.org` every 24 h and
   stops forwarding any address marked `tracked=N`.
-* **Aircraft type**: Paraglider (`7`, `id1F<HEX>` OGN / `id1E<HEX>` FLARM) by
-  default, or Hang Glider (`6`, `id1B<HEX>` OGN / `id1A<HEX>` FLARM) if
-  configured by the pilot.
+* **Aircraft type**: Paraglider (`7`, `id1F<HEX>` verified OGN / `id1C<HEX>`
+  unregistered random / `id1E<HEX>` FLARM) by default, or Hang Glider (`6`,
+  `id1B<HEX>` / `id18<HEX>` / `id1A<HEX>`) if configured by the pilot.
 * **Stealth and no-track**: both `0` when the pilot opts in to public OGN
   conspicuity; if the pilot enables Private Flight or disables OGN sharing,
   the backend stops forwarding entirely.
@@ -116,7 +118,7 @@ the form APRS clients **receive** (`qAS,ECPTRK`).
 ```
 ECPF14A2B>OGNECP,qOR:/121504h4204.87N/00148.99Eg185/018/A=004659 !W20! id1FF14A2B +354fpm +2.5rot gps4x6
 ECPF14A2B>OGNECP,qOR:/121524h4204.76N/00148.95Eg192/021/A=004780 !W41! id1FF14A2B -216fpm +0.0rot gps4x6
-ECPF27B9C>OGNECP,qOR:/121610h4208.15N/00151.40Eg045/015/A=005912 !W35! id1FF27B9C +492fpm -3.0rot gps3x5
+ECPF27B9C>OGNECP,qOR:/121610h4208.15N/00151.40Eg045/015/A=005912 !W35! id1CF27B9C +492fpm -3.0rot gps3x5
 FLRDD5A01>OGNECP,qOR:/121830h4206.40N/00150.12Eg270/020/A=005120 !W12! id1EDD5A01 +197fpm -1.5rot gps4x5
 ECPF14A2B>OGNECP,qOR:/124200h4204.12N/00149.10Eg000/000/A=002198 !W14! id1FF14A2B +000fpm +0.0rot gps5x8
 ```
@@ -126,7 +128,7 @@ ECPF14A2B>OGNECP,qOR:/124200h4204.12N/00149.10Eg000/000/A=002198 !W14! id1FF14A2
 ```
 ECPF14A2B>OGNECP,qAS,ECPTRK:/121504h4204.87N/00148.99Eg185/018/A=004659 !W20! id1FF14A2B +354fpm +2.5rot gps4x6
 ECPF14A2B>OGNECP,qAS,ECPTRK:/121524h4204.76N/00148.95Eg192/021/A=004780 !W41! id1FF14A2B -216fpm +0.0rot gps4x6
-ECPF27B9C>OGNECP,qAS,ECPTRK:/121610h4208.15N/00151.40Eg045/015/A=005912 !W35! id1FF27B9C +492fpm -3.0rot gps3x5
+ECPF27B9C>OGNECP,qAS,ECPTRK:/121610h4208.15N/00151.40Eg045/015/A=005912 !W35! id1CF27B9C +492fpm -3.0rot gps3x5
 FLRDD5A01>OGNECP,qAS,ECPTRK:/121830h4206.40N/00150.12Eg270/020/A=005120 !W12! id1EDD5A01 +197fpm -1.5rot gps4x5
 ECPF14A2B>OGNECP,qAS,ECPTRK:/124200h4204.12N/00149.10Eg000/000/A=002198 !W14! id1FF14A2B +000fpm +0.0rot gps5x8
 ```
@@ -134,8 +136,9 @@ ECPF14A2B>OGNECP,qAS,ECPTRK:/124200h4204.12N/00149.10Eg000/000/A=002198 !W14! id
 ### Extra fields used
 
 * `!Wxy!` — APRS DAO extension for sub-minute latitude/longitude precision
-* `id1F<HEX>` / `id1E<HEX>` — OGN detail byte (paraglider `7`, address type OGN
-  `3` or connected BLE FLARM `2`, stealth `0`, no-track `0`) + 6-hex address
+* `id1F<HEX>` / `id1C<HEX>` / `id1E<HEX>` — OGN detail byte (paraglider `7`,
+  address type DDB-verified OGN `3`, unregistered random `0`, or connected BLE
+  FLARM `2`, stealth `0`, no-track `0`) + 6-hex address
 * `+354fpm` / `-216fpm` — vertical climb/sink rate in feet per minute
   (fused barometer + GNSS vario)
 * `+2.5rot` / `-3.0rot` — turn rate in half-turns per minute
