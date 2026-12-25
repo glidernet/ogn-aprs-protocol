@@ -66,9 +66,11 @@ the form APRS clients **receive** (`qAS,ECPTRK`).
 
 * **Self-assigned OGN address (persistent across flights)**: for phone-only
   pilots without a connected FLARM/ICAO radio, ECP assigns each pilot a 24-bit
-  OGN address (address type `3`, callsign `ECP<HEX>`) **once** and persists it
-  on the pilot's profile so **the address stays the same across flights and
-  sessions** (never rotated).
+  OGN address (address type `3`, callsign `ECP<HEX>`) **once, on their first
+  confirmed takeoff** (never on app install, ground use, hiking, or retrieve
+  driving, so non-flying users never consume addresses) and persists it on
+  their account so **the address stays the same across all subsequent flights
+  and sessions** (never rotated).
 * **Address range**: self-assigned OGN addresses are drawn from
   **`F10000`–`F4FFFF`** (262,144 addresses), strictly outside ICAO country and
   reserved blocks (`000000`–`F07FFF`), FLARM blocks (`D0`/`DD`/`DE`/`DF`), and
