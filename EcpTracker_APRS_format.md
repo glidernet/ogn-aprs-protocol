@@ -42,11 +42,13 @@ the form APRS clients **receive** (`qAS,ECPTRK`).
 ## 2 Which positions
 
 * Only paragliders (aircraft type `7`) and hang gliders (aircraft type `6`)
-  whose pilot has explicitly opted in to OGN visibility in Tracker settings.
-  Nothing is forwarded by default, and the opt-in setting states that the
-  position becomes public on OGN.
-* No ground vehicles, cars, or non-flying hikers: hike-and-fly walks on foot
-  before takeoff are not forwarded to OGN.
+  in real flight. Airborne OGN conspicuity is enabled by default as an
+  aviation-safety feature (with clear notice in Tracker settings that the
+  aircraft's pseudonymous OGN ID and airborne position are shared publicly on
+  OGN); pilots can disable it in settings or via Private Flight, and protected
+  minor accounts are never forwarded.
+* No ground vehicles, cars, retrieve drivers, or non-flying hikers:
+  hike-and-fly walks on foot before takeoff are not forwarded to OGN.
 * While a flight is active, positions are forwarded after confirmed takeoff,
   plus a low-rate heartbeat (~1/min) after landing while the flight session
   remains open (e.g. to help locate a landed or downed pilot). Once the flight
