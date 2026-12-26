@@ -12,8 +12,8 @@ service yet. It starts on the test network (port 15580).
 
 * APRS-IS login: `AEROMIGO`
 * TOCALL: `OGNAMG`
-* APRS source callsign: `AMG` followed by the six hex digits of the pilot's
-  OGN address (section 4), for example `AMGB1A2B3`
+* APRS source callsign: `AMG` followed by the six hex digits of the address
+  (section 4), for example `AMGB1A2B3`
 * software identifier in the APRS-IS login: `Aeromigo-Live 1.0`
 
 ```
@@ -38,11 +38,11 @@ receive them.
 * Only paragliders and hang gliders.
 * Only while the pilot is flying, plus one last position at the landing. The
   first position goes about a minute after takeoff.
-* Only an address that is registered in the OGN Device Database and is not set
-  to "not tracked" there (section 4).
+* Never under an address that is set to "not tracked" in the OGN Device
+  Database (section 4).
 * A pilot whose own FLARM or FANET instrument has just been heard by an OGN
-  receiver beside them is not sent, if the pilot told the app the radio ID of
-  that instrument.
+  receiver beside them is not sent, if the app knows the radio ID of that
+  instrument.
 * Only positions with a GNSS altitude from 0 to 12000 m and a ground speed up
   to 45 m/s. A position too far from the one before is not sent.
 
@@ -53,24 +53,35 @@ receive them.
 * at the landing: one last sentence;
 * on the ground: nothing.
 
-Nothing is queued: a position that cannot be sent at once is dropped, and so
-is a fix older than 15 seconds.
+The time in the sentence is always the time of the GNSS fix. The server compares
+the clock of every phone with its own and corrects it if it is wrong. A fix older
+than 5 minutes is dropped. The server queues nothing: a position that cannot be
+sent at once is dropped too.
 
 The server sends the keepalive `# Aeromigo-Live 1.0` every 10 minutes. After a
 disconnection it resolves `aprs.glidernet.org` again.
 
 ## 4 Identity and aircraft type
 
-**Address.** Each pilot has one OGN address (address type 3) and keeps it. It
-is drawn from `B00000`-`BFFFFF`, outside the ranges assigned to ICAO and to
-FLARM addresses, and only if the OGN Device Database has no entry for it. It is
-then registered in the database as device type OGN, without a name and marked
-"not identified", and only after that is anything sent under it. The server
-reads the database again every 6 hours: a pilot whose entry is gone or says "not
-tracked" is no longer sent.
+**A pilot with a FLARM or FANET instrument** is sent under the address of that
+instrument, so that OGN sees one aircraft and not two. The app reads the address
+from the connected instrument, or the pilot types it in. The address type is `2`
+(FLARM), or the type that the address has in the OGN Device Database: `1`
+(ICAO), `2` (FLARM) or `3` (OGN). A pilot who has registered an OGN address of
+their own can type it in the same way.
 
-The pilot's FLARM or FANET address is not used. The app knows it only as the
-pilot typed it in, and a mistake would put one pilot in another's place.
+The address of an instrument is not used if
+
+* it is set to "not tracked" in the OGN Device Database;
+* OGN has just heard it where this pilot cannot be, so it was typed in wrong;
+* another Aeromigo pilot in the air is already sent under it.
+
+**Everybody else** gets a random address with address type `0`. It is drawn from
+`B00000`-`BFFFFF`, outside the ranges assigned to ICAO and to FLARM addresses,
+and only if the OGN Device Database has no entry for it. It stays the same for
+the whole flight, the next flight has a new one, and it is not registered.
+
+The address is chosen once, at the first sentence of a flight.
 
 **Aircraft type:** `7` for a paraglider, `6` for a hang glider. Both use the
 symbol `/g`.
@@ -96,8 +107,16 @@ AMG<address>>OGNAMG,qOR:/<HHMMSS>h<lat>/<lon>g<course>/<speed>/A=<altitude> !W<a
 * `<course>/<speed>`: track over the ground in degrees, `001`-`360`, and ground
   speed in knots. A pilot standing still is sent as `360/000`
 * `/A=<altitude>`: GNSS altitude above mean sea level in feet
-* `id<detail><address>`: `1F` paraglider, `1B` hang glider, both with address
-  type 3, then the address
+* `id<detail><address>`: the aircraft type and the address type, then the
+  address:
+
+| Address type | Paraglider | Hang glider |
+| --- | --- | --- |
+| 0, random | `1C` | `18` |
+| 1, ICAO | `1D` | `19` |
+| 2, FLARM | `1E` | `1A` |
+| 3, OGN | `1F` | `1B` |
+
 * `<climb>fpm`: climb rate in feet per minute
 
 There are no fields specific to Aeromigo. Turn rate and GNSS accuracy are not
@@ -105,22 +124,21 @@ sent. Signal strength, frequency offset and error count are absent, because
 nothing was received by radio.
 
 What the Aeromigo server SENDS: a paraglider climbing, the same paraglider 20
-seconds later, a hang glider on glide, and the paraglider's last position at
-the landing.
+seconds later, a hang glider on glide, a paraglider with a FLARM instrument, and
+the first paraglider's last position at the landing.
 
 ```
-AMGB1A2B3>OGNAMG,qOR:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1FB1A2B3 +236fpm
-AMGB1A2B3>OGNAMG,qOR:/093028h3631.81N/02908.28Eg272/018/A=005000 !W34! id1FB1A2B3 +236fpm
-AMGB90C4E>OGNAMG,qOR:/093102h3632.64N/02910.09Eg204/030/A=006266 !W63! id1BB90C4E -276fpm
-AMGB1A2B3>OGNAMG,qOR:/101240h3632.98N/02906.91Eg360/000/A=000013 !W58! id1FB1A2B3 +000fpm
+AMGB1A2B3>OGNAMG,qOR:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1CB1A2B3 +236fpm
+AMGB1A2B3>OGNAMG,qOR:/093028h3631.81N/02908.28Eg272/018/A=005000 !W34! id1CB1A2B3 +236fpm
+AMGB90C4E>OGNAMG,qOR:/093102h3632.64N/02910.09Eg204/030/A=006266 !W63! id18B90C4E -276fpm
+AMG20FFF1>OGNAMG,qOR:/093115h3633.10N/02909.42Eg118/021/A=005840 !W08! id1E20FFF1 -178fpm
+AMGB1A2B3>OGNAMG,qOR:/101240h3632.98N/02906.91Eg360/000/A=000013 !W58! id1CB1A2B3 +000fpm
 ```
 
 What an APRS client RECEIVES for the first of them:
 
 ```
-AMGB1A2B3>OGNAMG,qAR,AEROMIGO:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1FB1A2B3 +236fpm
+AMGB1A2B3>OGNAMG,qAS,AEROMIGO:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1CB1A2B3 +236fpm
 ```
-
-A client further along the network may see `qAS,AEROMIGO` instead.
 
 Addresses and positions in the examples are invented.

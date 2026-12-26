@@ -5,16 +5,18 @@
 # source: https://github.com/glidernet/ogn-aprs-protocol (Aeromigo_APRS_format.md)
 #
 # These are the sentences the Aeromigo server SENDS (path ending in qOR).
-# Clients receive them as ...,qAR,AEROMIGO: or ...,qAS,AEROMIGO:
+# Clients receive them as ...,qAS,AEROMIGO:
 #
-# Callsign AMG + the pilot's OGN address (B00000-BFFFFF, address type 3).
-# id1F: aircraft type 7 (paraglider), id1B: aircraft type 6 (hang glider).
+# Callsign AMG + the address: a random one for the flight (B00000-BFFFFF, address
+# type 0), or that of the pilot's own FLARM or FANET instrument (address type 2).
+# id1C, id1E: aircraft type 7 (paraglider), id18: aircraft type 6 (hang glider).
 #
-# Addresses and positions are invented. The four beacons: a paraglider climbing;
-# the same paraglider 20 seconds later; a hang glider on glide; the paraglider's
-# last position, at the landing.
+# Addresses and positions are invented. The five beacons: a paraglider climbing;
+# the same paraglider 20 seconds later; a hang glider on glide; a paraglider with
+# a FLARM instrument; the first paraglider's last position, at the landing.
 #
-AMGB1A2B3>OGNAMG,qOR:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1FB1A2B3 +236fpm
-AMGB1A2B3>OGNAMG,qOR:/093028h3631.81N/02908.28Eg272/018/A=005000 !W34! id1FB1A2B3 +236fpm
-AMGB90C4E>OGNAMG,qOR:/093102h3632.64N/02910.09Eg204/030/A=006266 !W63! id1BB90C4E -276fpm
-AMGB1A2B3>OGNAMG,qOR:/101240h3632.98N/02906.91Eg360/000/A=000013 !W58! id1FB1A2B3 +000fpm
+AMGB1A2B3>OGNAMG,qOR:/093008h3631.81N/02908.40Eg271/018/A=004921 !W17! id1CB1A2B3 +236fpm
+AMGB1A2B3>OGNAMG,qOR:/093028h3631.81N/02908.28Eg272/018/A=005000 !W34! id1CB1A2B3 +236fpm
+AMGB90C4E>OGNAMG,qOR:/093102h3632.64N/02910.09Eg204/030/A=006266 !W63! id18B90C4E -276fpm
+AMG20FFF1>OGNAMG,qOR:/093115h3633.10N/02909.42Eg118/021/A=005840 !W08! id1E20FFF1 -178fpm
+AMGB1A2B3>OGNAMG,qOR:/101240h3632.98N/02906.91Eg360/000/A=000013 !W58! id1CB1A2B3 +000fpm
