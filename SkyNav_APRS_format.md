@@ -38,13 +38,13 @@ resolved again on every connect.
 What the SkyNav server sends (path ending in `qOR`):
 
 ```
-SKNA51E3C>OGNSKN,qOR:/084000h1847.11N/07327.12Eg245/015/A=004429 !W86! id1FA51E3C +413fpm FNT11 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qOR:/084000h1847.11N/07327.12Eg245/015/A=004429 !W86! id1CA51E3C +413fpm FNT11 Name="Asha Rao"
 ```
 
 What an APRS client receives:
 
 ```
-SKNA51E3C>OGNSKN,qAS,SKYNAV:/084000h1847.11N/07327.12Eg245/015/A=004429 !W86! id1FA51E3C +413fpm FNT11 Name="Asha Rao"
+SKNA51E3C>OGNSKN,qAS,SKYNAV:/084000h1847.11N/07327.12Eg245/015/A=004429 !W86! id1CA51E3C +413fpm FNT11 Name="Asha Rao"
 ```
 
 (`qAR,SKYNAV` further along the network.) More examples, flying and on the
@@ -58,9 +58,10 @@ Fields:
   decimal of the minutes
 * `245/015` course over ground (degrees) and ground speed (knots)
 * `A=004429` GPS altitude in feet (section 3)
-* `id1FA51E3C` details byte and address: address type 3 (OGN), aircraft type 7
-  paraglider (`id1B…` for a hang glider, 6), stealth and no-track 0 (a pilot who
-  does not want to be seen does not turn on sharing, and then nothing is sent)
+* `id1CA51E3C` details byte and address: address type 0 (random, section 4),
+  aircraft type 7 paraglider (`id18…` for a hang glider, 6), stealth and no-track 0
+  (a pilot who does not want to be seen does not turn on sharing, and then nothing
+  is sent)
 * `+413fpm` climb rate, measured by the phone (barometer where the phone has one)
 * `FNT11` / `FNT7x` the pilot's status, with the codes FANET uses on OGN
   (`OGNFNT`), so readers that already understand FANET status read it the same
@@ -86,16 +87,21 @@ the geoid (mean sea level), converted to feet.
 
 ## 4 Identity
 
-Each pilot gets one OGN address (type 3), made once on the server from the
-random id of their app install (a hash; no personal data in it) and kept. Before
-it is used it is checked against the OGN Device Database: an address already
-registered there is skipped and the next candidate taken, so nobody appears as
-somebody else's aircraft. The pilot can register the address at
-https://ddb.glidernet.org/ as device type OGN.
+Pilots are not registered in the OGN Device Database, so SkyNav sends them with
+**random addresses (address type 0)**. Each pilot's address is made on the server
+from the random id of their app install (a hash; no personal data in it), so it
+stays the same from flight to flight. Before it is used it is checked against
+the OGN Device Database: an address registered there is skipped and the next
+candidate taken, so nobody appears as somebody else's aircraft.
 
-Open question for OGN: which range should self-assigned OGN addresses be drawn
-from, so that they lie outside the ICAO and FLARM ranges? We will restrict the
-hash to it.
+OGN addresses (type 3) are not used: they may only be allocated outside the ICAO
+and FLARM ranges, and only when the ID is registered on
+https://ddb.glidernet.org/ for that aircraft. If SkyNav later lets a pilot enter
+an OGN ID they have registered there, it will be sent as type 3 for that pilot
+only, under those rules.
+
+We know some applications ignore random IDs; the pilot's name (`Name="…"`)
+still identifies them where it is shown.
 
 ## 5 When, and how often
 
@@ -107,7 +113,7 @@ hash to it.
   while it asks for something; changing it back to "landed well" sends one more,
   then nothing.
 * `FNT72` (in a vehicle) is sent as ground support: aircraft type E in the `id`
-  field and symbol `z`.
+  field (`id38…`) and symbol `/>` (car).
 
 ## 6 Privacy
 
