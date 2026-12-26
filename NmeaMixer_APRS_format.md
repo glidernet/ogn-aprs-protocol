@@ -70,8 +70,11 @@ The send interval is adaptive:
 * in steady flight, one position every 20 seconds;
 * sooner when the track changes by 15 degrees or more, the ground speed by
   5 m/s or more, the position lies 80 m or more from the last sent position
-  carried forward, or the aircraft sinks at 2 m/s or more. At the threshold
-  the interval is 10 seconds, and it halves again each time the deviation
+  carried forward, the aircraft sinks at 5 m/s or more
+  (`<= -5.0 m/s`), or the vertical speed differs by 3 m/s or more from the
+  vertical speed of the last sent fix
+  (`|climb_rate - last_sent_climb_rate| >= 3.0 m/s`). At the threshold the
+  interval is 10 seconds, and it halves again each time the deviation
   doubles, down to one position per second;
 * while stationary (ground speed below 1.5 m/s, or no speed reported, and
   less than 80 m from the last sent position), one position every 60
@@ -90,10 +93,19 @@ two low bits of the `id` detail byte:
 | OGN | 3 | `OGN` + address |
 | FLARM | 2 | `FLR` + address |
 | ICAO | 1 | `ICA` + address |
+| Random | 0 | `OGN` + address |
 
 An aircraft that already carries a FLARM or an ICAO address can therefore
 send that address, and its track merges with the track the ground stations
 hear from the same aircraft.
+
+An `OGN` address (`address_type = 3`) must be allocated outside the ICAO
+and FLARM address ranges and registered on `ddb.glidernet.org` for that
+aircraft.
+
+`Random` (`address_type = 0`) is for when the pilot does not know the
+aircraft's real ID or does not have one. Some OGN clients ignore random
+IDs.
 
 **Aircraft type**, from "My aircraft", is written in bits 2-5 of the `id`
 detail byte, with the OGN aircraft type codes (1 glider, 2 tow plane, 3
@@ -104,7 +116,8 @@ object; 0 unknown). The default is glider.
 **Stealth and no-track** are always 0.
 
 A glider with an OGN address has detail byte `07`, a glider with a FLARM
-address `06`, a powered aircraft with an ICAO address `21`.
+address `06`, a powered aircraft with an ICAO address `21`, a glider with
+a Random address `04`, and a paraglider with a Random address `1C`.
 
 ## 5 Timestamp
 
@@ -122,12 +135,25 @@ the geoid separation is subtracted when it is known.
 ## 7 Position message
 
 ```
-<callsign>>OGNMIX,qOR:/<HHMMSS>h<lat>/<lon>'<course>/<speed>/A=<altitude> !W<xy>! id<detail><address>[ <climb>fpm][ <turn>rot][ FL<flight level>][ reg<registration>][ cn<contest number>][ type<model>]
+<callsign>>OGNMIX,qOR:/<HHMMSS>h<lat><sym_table><lon><sym_code><course>/<speed>/A=<altitude> !W<xy>! id<detail><address>[ <climb>fpm][ <turn>rot][ FL<flight level>][ reg<registration>][ cn<contest number>][ type<model>]
 ```
 
 * **lat**, **lon**: uncompressed APRS position, `DDMM.mmN` and `DDDMM.mmE`,
   with the third decimal of the minutes in the DAO `!W<xy>!`.
-* **symbol**: always `/'`.
+* **symbol**: `<sym_table>` is the APRS symbol table and `<sym_code>` the
+  symbol code. The app always uses the primary table, so `<sym_table>` is
+  always `/` and the position reads `<lat>/<lon><sym_code>`. The symbol
+  code follows the aircraft type set in "My aircraft":
+
+  | aircraft type | symbol |
+  | --- | --- |
+  | Unknown (0), Glider (1), Tow plane (2), Drop plane (5), Powered aircraft (8) | `/'` |
+  | Helicopter (3) | `/X` |
+  | Parachute (4), Hang glider (6), Paraglider (7) | `/g` |
+  | Jet (9), UAV (13) | `/^` |
+  | Balloon (11), Airship (12) | `/O` |
+  | UFO (10) | `/z` |
+  | Static object (15) | `/n` |
 * **course**: ground track in degrees true, three digits. `000` when the fix
   has no track.
 * **speed**: ground speed in knots, three digits. `000` when the fix has no
@@ -180,41 +206,57 @@ FLRDD89C9>OGNMIX,qOR:/111530h4607.21N/00612.06E'205/044/A=006120 !W89! id06DD89C
 ICAA8CBA8>OGNMIX,qOR:/113045h4614.13N/00606.55E'070/092/A=003480 !W02! id21A8CBA8 -059fpm +0.3rot regF-GABC
 ```
 
-What an APRS client receives for the first sentence:
+A paraglider with a Random address (detail byte `1C`, symbol `/g`):
+
+```
+OGN5D3E91>OGNMIX,qOR:/114520h4548.62N/00605.41Eg214/018/A=004860 !W35! id1C5D3E91 -142fpm +0.4rot regF-PARA
+```
+
+What an APRS client receives for the first sentence and for the paraglider
+sentence:
 
 ```
 OGNA1B2C3>OGNMIX,qAS,OGNA1B2C3:/100502h4542.07N/01131.80E'000/000/A=001180 !W26! id07A1B2C3 regF-CHOT cnAB typeLS8
+OGN5D3E91>OGNMIX,qAS,OGN5D3E91:/114520h4548.62N/00605.41Eg214/018/A=004860 !W35! id1C5D3E91 -142fpm +0.4rot regF-PARA
 ```
 
 ## 8 Registration, contest number and model
 
 The app sends no separate status sentence. Instead, some position sentences
 carry the registration, contest number and aircraft model as optional
-tokens at the end of the trailing comment:
+tokens at the end of the trailing comment.
+
+The app never broadcasts data pulled from the OGN Device Database (DDB).
+These tokens come only from the optional fields the pilot entered in
+"My aircraft", which are all empty by default:
 
 * **reg**: the aircraft registration, from the "Callsign / Registration"
-  field of "My aircraft", or from the OGN Device Database entry of the
-  device ID when that field is empty.
-* **cn**: the contest number, from the OGN Device Database entry of the
-  device ID.
-* **type**: the aircraft model, from the OGN Device Database entry of the
-  device ID.
+  field.
+* **cn**: the contest number, from the "Contest number" field.
+* **type**: the aircraft model, from the "Aircraft model" field.
+
+Each user-entered token is sent only when the OGN DDB entry for the current
+device ID does not already contain a value for that field, or when the
+device ID is not in the DDB, which includes Random addresses. A blank user
+field is never sent and never falls back to a DDB value.
 
 These tokens are appended to the first position sent after connecting, to
 the first position sent after the device ID, registration, contest number or
 model changes, and then to the next position sent once about 5 minutes have
 passed since the last position that carried them. All other position
-sentences are sent without them. A field whose value is empty is left out,
-and no token is appended when all three are empty. Spaces inside a value
-are replaced by underscores.
+sentences are sent without them. A token whose value is empty, or whose
+field the DDB entry already holds, is left out, and no token is appended
+when none of the three is sent. Spaces inside a value are replaced by
+underscores.
 
 Because these tokens travel inside a position sentence, they carry
 coordinates and pass APRS-IS range filters together with the position.
 
 Examples are in section 7: the first position after connecting (`100502h`),
 the position after landing (`104910h`, more than 5 minutes after the first
-one), the FLARM glider with no contest number and the powered aircraft with
-the registration only.
+one), the FLARM glider with no contest number, the powered aircraft with
+the registration only, and the paraglider with a Random address and the
+registration only.
 
 ## 9 Connection
 
