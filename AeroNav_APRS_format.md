@@ -12,7 +12,7 @@ network (port 15580).
 * APRS-IS login: `AERONAV`
 * TOCALL: `OGNANV`
 * APRS source callsign: `ICA` followed by the ICAO 24-bit address when the pilot entered it, otherwise `ANV` followed by
-  a six hex digit OGN address (section 4)
+  six hex digits (section 4)
 * software name and version on the login line: `AeroNav-Server 1.0`
 
 ```
@@ -29,8 +29,8 @@ Only the aircraft the phone is in, and only when all of these hold:
 * the pilot turned sharing on in the settings. It is off by default, and the app says that the position becomes public
   before it is turned on;
 * the app is in flight mode, which the pilot starts with the FLY button;
-* the aircraft has flown: the phone has been at least 300 ft above the terrain for 10 seconds since flight mode was
-  started. A car, or a phone left in flight mode on the ground, is never sent;
+* the aircraft has taken off: the phone has been at least 100 ft above the terrain for 3 seconds since flight mode was
+  started. The initial climb and circuits are included, cars and phones left in flight mode on the ground are kept out;
 * the fix comes from the phone's GNSS receiver. Positions simulated by software are not sent, on either platform;
 * the horizontal accuracy is 100 m or better, and the altitude is known;
 * the fix is at most 15 seconds old when the server receives it. The phone keeps nothing for later while it has no
@@ -55,11 +55,13 @@ Both the phone and the server apply these limits.
 
 An aircraft whose pilot entered its ICAO 24-bit address is sent with that address and address type 1 (ICAO).
 
-Otherwise the server assigns an OGN address, address type 3 (OGN), once for each installation of the app, and keeps it.
-The address is in the block `B00000`-`BFFFFF`, which ICAO has not allocated to any State and which lies outside the blocks
-where FLARM addresses are found (`DD`, `DF`, `D0`, `11`, `20`, `3D`-`3F`). An address that is already registered in the OGN
-Device Database is never assigned. The app shows the address to the pilot and
-invites them to register it at https://ddb.glidernet.org/.
+Otherwise the server draws a random ID for the installation and sends it with address type 0 (random). The ID is drawn from
+space that ICAO has not allocated to any State and where no FLARM addresses are found, so it cannot equal the address of
+another aircraft, and an ID that is already in the OGN Device Database is never drawn. No range is reserved for AeroNav.
+
+The app shows the ID to the pilot and invites them to register it for their aircraft at https://ddb.glidernet.org/ as an
+OGN device. Only once the Device Database lists it as an OGN device is it sent with address type 3 (OGN). The server reads
+the Device Database once a day.
 
 A device that the Device Database marks as not tracked is not sent. The stealth and no-tracking bits are always 0: a pilot
 who does not want to be seen leaves sharing off, and nothing is sent.
@@ -103,7 +105,8 @@ ANVB284D1>OGNANV,qOR:/104212h4507.40N/02539.25E'198/097/A=003500 !W79! id23B284D
 ICA4A1234>OGNANV,qOR:/104240h4631.10N/02448.55Eg305/058/A=003215 !W27! id054A1234 +236fpm gps5x9
 ```
 
-The first is a powered aircraft with an OGN address, the second a glider with an ICAO address. What an APRS client receives:
+The first is a powered aircraft with an ID registered in the Device Database, the second a glider with an ICAO address.
+Without the registration the first one would carry `id20B284D1`. What an APRS client receives:
 
 ```
 ANVB284D1>OGNANV,qAS,AERONAV:/104212h4507.40N/02539.25E'198/097/A=003500 !W79! id23B284D1 -064fpm gps4x7
@@ -125,7 +128,7 @@ The feed goes to the test port 15580 first. It moves to port 14580 only after OG
 
 ## 7 Privacy
 
-The server stores no positions. For each installation it keeps a random identifier and the OGN address assigned to it.
+The server stores no positions. For each installation it keeps a random identifier and the ID drawn for it.
 
 ## Contact
 
