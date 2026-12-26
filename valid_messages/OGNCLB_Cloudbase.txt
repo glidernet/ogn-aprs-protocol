@@ -1,0 +1,45 @@
+# The following beacons are examples of the Cloudbase APRS format, tocall OGNCLB.
+# Cloudbase (https://flycloudbase.de/en/) is a cross-country flight assistant for
+# glider pilots on iOS and Android. The Cloudbase backend forwards positions
+# over one APRS-IS connection.
+# source: https://github.com/glidernet/ogn-aprs-protocol
+#
+# These are the sentences the Cloudbase backend SENDS (path ending in qOR).
+# Clients receive them as ...,qAS,CLOUDBASE:
+#
+# Own position: callsign FLR or ICA + the radio address of the glider's FLARM
+# (address type 2 or 1), or CLB + a random address (address type 0) when the
+# glider has no FLARM address. id06 is a glider with a FLARM address, id05
+# with an ICAO address, id04 with a random address.
+#
+# Beacons marked RELAY* are FLARM traffic received by radio by the FLARM of a
+# Cloudbase pilot and re-sent under the originating aircraft's identity.
+# Nothing is relayed for an aircraft OGN already reports from another source.
+#
+# Climb rate and, on the own position in flight, turn rate are measured. The
+# climb field is omitted when the FLARM reports none for a relayed target.
+# Signal strength, frequency offset, error count and gps are absent: the
+# backend receives nothing by radio.
+#
+# Own position: glider with a FLARM address circling in a thermal, one position every 10 s
+FLRDD4E91>OGNCLB,qOR:/123010h5028.21N/00959.19E'290/049/A=004265 !W21! id06DD4E91 +315fpm +4.0rot
+FLRDD4E91>OGNCLB,qOR:/123020h5028.32N/00959.16E'050/049/A=004324 !W11! id06DD4E91 +354fpm +4.0rot
+FLRDD4E91>OGNCLB,qOR:/123030h5028.28N/00959.32E'170/049/A=004390 !W35! id06DD4E91 +394fpm +4.0rot
+# Own position: the same glider on a glide, one position every 20 s
+FLRDD4E91>OGNCLB,qOR:/125512h5033.78N/01009.24E'062/076/A=005643 !W00! id06DD4E91 -236fpm +0.0rot
+FLRDD4E91>OGNCLB,qOR:/125532h5033.97N/01009.82E'062/076/A=005565 !W74! id06DD4E91 -236fpm +0.0rot
+# Own position: the same glider after landing, one position a minute, no turn rate
+FLRDD4E91>OGNCLB,qOR:/151502h5029.93N/00957.19E'000/000/A=002992 !W42! id06DD4E91 +000fpm
+FLRDD4E91>OGNCLB,qOR:/151602h5029.93N/00957.19E'000/000/A=002992 !W42! id06DD4E91 +000fpm
+# Own position: glider whose FLARM transmits its ICAO address
+ICA3E7B19>OGNCLB,qOR:/131004h4844.71N/00927.81E'210/085/A=006398 !W01! id053E7B19 -177fpm +0.1rot
+# Own position: glider without a FLARM address, random address
+CLB6B2E9D>OGNCLB,qOR:/140220h4740.27N/01132.41E'284/060/A=007218 !W28! id046B2E9D -157fpm +0.0rot
+CLB6B2E9D>OGNCLB,qOR:/140240h4740.35N/01131.93E'284/060/A=007166 !W37! id046B2E9D -157fpm +0.0rot
+# Relayed: glider with a FLARM address
+FLRDDC7A3>OGNCLB,RELAY*,qOR:/123012h5028.92N/01001.26E'044/064/A=004921 !W00! id06DDC7A3 -157fpm
+FLRDDC7A3>OGNCLB,RELAY*,qOR:/123032h5029.17N/01001.64E'044/064/A=004869 !W58! id06DDC7A3 -157fpm
+# Relayed: tow plane whose FLARM transmits its ICAO address
+ICA3D2F4C>OGNCLB,RELAY*,qOR:/123014h5027.12N/00956.08E'255/074/A=003535 !W68! id093D2F4C +492fpm
+# Relayed: glider, no climb rate reported by the FLARM
+FLRDF1C35>OGNCLB,RELAY*,qOR:/123016h5030.10N/01002.95E'118/058/A=005102 !W28! id06DF1C35
