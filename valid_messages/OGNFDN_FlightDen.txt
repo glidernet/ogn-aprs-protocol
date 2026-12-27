@@ -1,0 +1,11 @@
+# FlightDen (OGNFDN) feeder examples. See FlightDen_APRS_format.md.
+# These are synthetic packets sent to the APRS server. The server adds
+# the login when rewriting qOR. Client examples appear in aprsmsgs.txt.
+# In order: a paramotor with a random address, powered aircraft with an
+# ICAO address, glider with a FLARM address and hang glider with a
+# registered OGN address. All example addresses are invented.
+#
+FDNA1B2C3>OGNFDN,qOR:/123456h4807.40N/00739.47Eg224/014/A=001903 !W73! id1CA1B2C3
+FDN123ABC>OGNFDN,qOR:/123506h5030.10N\00110.54W^360/103/A=004133 !W04! id21123ABC
+FDND12345>OGNFDN,qOR:/123507h4618.33N/00710.01E'147/051/A=007800 !W30! id06D12345
+FDNF1FACE>OGNFDN,qOR:/123508h3307.84S/15120.82Eg270/020/A=001831 !W99! id1BF1FACE
