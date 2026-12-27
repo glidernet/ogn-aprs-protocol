@@ -53,6 +53,7 @@ OGNSIG      	for the SkySignals app        		https://skysignals.app/
 OGNUPH      	for the Uphere app            		https://uphere.app/
 OGNSIT      	for the SITACO drone platform 		https://sitaco.de/
 OGNMIX      	for the Nmea Mixer app         		https://nmeamixer.dev4c.fr/
+OGNRDR      	for Rettungsdrohne Rhein-Hunsrueck	https://github.com/glidernet/ogn-aprs-protocol (Rettungsdrohne_APRS_format.md)
 OGNDSC          Drone Sky Check Traffic V2 Remote ID (proposed)    DSC_TrafficV2.md
 
 
