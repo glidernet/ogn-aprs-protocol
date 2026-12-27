@@ -8,7 +8,7 @@ sends to OGN for pilots who turned it on.
 
 * APRS-IS login: `WINGFRNDS`
 * TOCALL: `OGNWFR`
-* APRS source callsign: `WFR` followed by the six hex digits of the pilot's ID; `FLR`, `FNT` or `ICA`
+* APRS source callsign: `WFR` followed by the six hex digits of the pilot's ID; `FLR` or `ICA`
   followed by the ID of the pilot's own instrument (section 3)
 * software in the login line: `wingfriends-live 1.0`
 
@@ -43,12 +43,15 @@ positions we send and those OGN hears by radio are one aircraft:
 
 | The pilot's ID is | Callsign | Address type |
 |---|---|---|
-| a FLARM ID | `FLR` + ID | `2` (FLARM) |
-| a FANET ID (manufacturer and device, six hex digits) | `FNT` + ID | `2`, as OGN receivers send FANET |
+| a FLARM ID, or that of a FANET instrument | `FLR` + ID | `2` (FLARM) |
 | the aircraft's ICAO address | `ICA` + ID | `1` (ICAO) |
 
+OGN has no type for FANET. The ID of a FANET instrument (manufacturer and device, six hex digits) is sent
+as a FLARM ID, the address type OGN receivers give it.
+
 **Any other pilot** is given one ID and keeps it, with the callsign `WFR` + ID. It is drawn at random
-from `B00000` to `BFFFFF`, and never one that is in the OGN Device Database (DDB) at that time.
+from `F10000` to `F9FFFF`, outside the ICAO and FLARM ranges, and never one that is in the OGN Device
+Database (DDB) at that time.
 
 * Until the pilot registers it in the DDB, it is sent as a random ID, address type `0`.
 * Once the DDB lists it as an OGN device, it is sent with address type `3`.
@@ -84,12 +87,12 @@ The connection sends a keepalive every 10 minutes and reconnects after 5 seconds
 
 As the server SENDS them: a paraglider with a random ID, a hang glider with a random ID whose course and
 speed are not known, a paramotor whose ID is registered in the DDB, a paraglider with a FLARM, and a
-paraglider with a FANET instrument. Clients receive them with `qAS,WINGFRNDS`.
+paraglider with a FANET instrument, sent as FLARM. Clients receive them with `qAS,WINGFRNDS`.
 
 ```
-WFRBAB12C>OGNWFR,qOR:/120000h6037.70N/00625.10E'090/017/A=004757 !W01! id1CBAB12C +098fpm
-WFRB4D07E>OGNWFR,qOR:/120412h6038.11N/00624.37E'000/000/A=003940 !W52! id18B4D07E -256fpm
-WFRB90A3F>OGNWFR,qOR:/121530h6036.92N/00627.48E'215/024/A=002310 !W38! id23B90A3F +059fpm
+WFRF3B12C>OGNWFR,qOR:/120000h6037.70N/00625.10E'090/017/A=004757 !W01! id1CF3B12C +098fpm
+WFRF4D07E>OGNWFR,qOR:/120412h6038.11N/00624.37E'000/000/A=003940 !W52! id18F4D07E -256fpm
+WFRF90A3F>OGNWFR,qOR:/121530h6036.92N/00627.48E'215/024/A=002310 !W38! id23F90A3F +059fpm
 FLRDD5A01>OGNWFR,qOR:/130210h6037.12N/00626.40E'180/019/A=003620 !W74! id1EDD5A01 +217fpm
-FNT112A3B>OGNWFR,qOR:/131045h6038.55N/00623.18E'042/021/A=004105 !W29! id1E112A3B -138fpm
+FLR112A3B>OGNWFR,qOR:/131045h6038.55N/00623.18E'042/021/A=004105 !W29! id1E112A3B -138fpm
 ```
