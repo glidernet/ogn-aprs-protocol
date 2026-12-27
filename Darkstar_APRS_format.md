@@ -17,7 +17,7 @@ to the test network (port 15580).
 
 * APRS-IS login: `DARKSTAR`
 * TOCALL: `OGNDKS`
-* APRS source callsign: `DKS` followed by a six hex digit OGN address, or `FLR`
+* APRS source callsign: `DKS` followed by a six hex digit address, or `FLR`
   or `FNT` followed by the address of the pilot's own FLARM or FANET device
   (section 4)
 * software identifier in the APRS-IS login: `Darkstar-Server <version>`
@@ -65,11 +65,16 @@ somebody else's aircraft. It is used once the server has seen that device on OGN
 next to the pilot's phone during a flight. Until then nothing is sent for that
 pilot.
 
-**A pilot with neither** is sent with an OGN address, address type 3 and the
-callsign `DKS` + address. The server draws the address once per pilot and keeps
-it. It lies outside the ranges assigned to ICAO and to FLARM addresses, and it
-is checked against the OGN Device Database: a registered one is discarded and
-another is drawn.
+**A pilot with neither** is sent with a random address, address type 0 and the
+callsign `DKS` + address. The server draws a new one for each flight, from
+`000001` to `FFFFFE`. It is checked against the OGN Device Database: a
+registered one is discarded and another is drawn. Some applications ignore
+random addresses, so these pilots do not appear everywhere.
+
+**A pilot who has registered an OGN address** for their aircraft in the OGN
+Device Database is sent with that address, address type 3 and the callsign
+`DKS` + address. The server never allocates an OGN address itself. It uses one
+only while the database lists it as an OGN address.
 
 **Aircraft type** is the one the pilot flies: paraglider (7) or hang glider (6).
 Both use the symbol `/g`.
@@ -80,8 +85,10 @@ turns sending off, and then nothing is sent.
 ## 5 Privacy
 
 The sentence carries the address, the position and the motion. It has no name,
-no email address, no club and no identifier of the phone. A name appears next to
-the address only if the pilot registers it in the OGN Device Database.
+no email address, no club and no identifier of the phone. A random address
+changes with every flight, so it does not link one flight to the next.
+Registration details appear next to an address only if the pilot has registered
+it in the OGN Device Database.
 
 ## 6 Position message
 
@@ -101,9 +108,9 @@ the address only if the pilot registers it in the OGN Device Database.
   above the WGS84 ellipsoid, and the geoid separation is subtracted. A fix that
   has no altitude, or one below sea level, is not sent.
 * **detail**, **address**: the `id` field, with the aircraft type and address
-  type of section 4. A paraglider with an OGN address is `id1F...`, a hang
-  glider with one is `id1B...`, a paraglider with a FLARM or FANET address is
-  `id1E...`.
+  type of section 4. A paraglider with a random address is `id1C...`, a hang
+  glider with one is `id18...`, a paraglider with a FLARM or FANET address is
+  `id1E...`, a paraglider with a registered OGN address is `id1F...`.
 * **climb**: vertical speed in feet per minute, sign and three digits. Omitted
   when it is not known.
 * **gps**: horizontal and vertical GNSS accuracy in metres, as the phone reports
@@ -116,13 +123,13 @@ not send it to the server.
 What the server SENDS, a paraglider in a thermal:
 
 ```
-DKSB3A71C>OGNDKS,qOR:/131020h5053.11N/00006.24Wg041/017/A=001523 !W42! id1FB3A71C +295fpm gps5x8
+DKSB3A71C>OGNDKS,qOR:/131020h5053.11N/00006.24Wg041/017/A=001523 !W42! id1CB3A71C +295fpm gps5x8
 ```
 
 What an APRS client RECEIVES:
 
 ```
-DKSB3A71C>OGNDKS,qAS,DARKSTAR:/131020h5053.11N/00006.24Wg041/017/A=001523 !W42! id1FB3A71C +295fpm gps5x8
+DKSB3A71C>OGNDKS,qAS,DARKSTAR:/131020h5053.11N/00006.24Wg041/017/A=001523 !W42! id1CB3A71C +295fpm gps5x8
 ```
 
 More examples of what the server sends are in
