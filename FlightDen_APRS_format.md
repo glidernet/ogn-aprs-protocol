@@ -48,7 +48,9 @@ of that aircraft can be matched. A dedicated OGN address (type 3) in the
 range `F10000`–`F9FFFF` requires pilot opt-in and verified registration in
 the [OGN Device Database](https://ddb.glidernet.org/). FlightDen does not
 register devices on the pilot's behalf. A pilot without a configured
-aircraft address uses a random address with type 0.
+aircraft address gets a random type 0 address for each flight from
+`F20000` to `F2FFFF`, outside the ICAO and FLARM ranges. The feeder skips
+addresses in use or reserved for an aircraft in FlightDen.
 
 Bits 2–5 encode the aircraft type. The two high bits are clear for these
 public reports. The pilot can stop sharing altogether.
@@ -70,7 +72,7 @@ an ICAO address (`21`), a FLARM address (`06`) and an OGN address (`1B`).
 ([test fixtures](valid_messages/OGNFDN_FlightDen.txt))
 
 ```text
-FDNA1B2C3>OGNFDN,qOR:/123456h4807.40N/00739.47Eg224/014/A=001903 !W73! id1CA1B2C3
+FDNF2ABCD>OGNFDN,qOR:/123456h4807.40N/00739.47Eg224/014/A=001903 !W73! id1CF2ABCD
 FDN123ABC>OGNFDN,qOR:/123506h5030.10N\00110.54W^360/103/A=004133 !W04! id21123ABC
 FDND12345>OGNFDN,qOR:/123507h4618.33N/00710.01E'147/051/A=007800 !W30! id06D12345
 FDNF1FACE>OGNFDN,qOR:/123508h3307.84S/15120.82Eg270/020/A=001831 !W99! id1BF1FACE
@@ -79,7 +81,7 @@ FDNF1FACE>OGNFDN,qOR:/123508h3307.84S/15120.82Eg270/020/A=001831 !W99! id1BF1FAC
 **What APRS clients receive** ([client examples](aprsmsgs.txt))
 
 ```text
-FDNA1B2C3>OGNFDN,qAR,FLIGHTDEN:/123456h4807.40N/00739.47Eg224/014/A=001903 !W73! id1CA1B2C3
+FDNF2ABCD>OGNFDN,qAR,FLIGHTDEN:/123456h4807.40N/00739.47Eg224/014/A=001903 !W73! id1CF2ABCD
 FDN123ABC>OGNFDN,qAS,FLIGHTDEN:/123506h5030.10N\00110.54W^360/103/A=004133 !W04! id21123ABC
 FDND12345>OGNFDN,qAR,FLIGHTDEN:/123507h4618.33N/00710.01E'147/051/A=007800 !W30! id06D12345
 FDNF1FACE>OGNFDN,qAS,FLIGHTDEN:/123508h3307.84S/15120.82Eg270/020/A=001831 !W99! id1BF1FACE
