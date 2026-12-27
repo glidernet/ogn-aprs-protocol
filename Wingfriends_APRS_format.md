@@ -75,9 +75,7 @@ is relayed.
 
 ## 5 Rate
 
-* one position every 20 seconds while flying;
-* sooner, never under 10 seconds apart, when the last position carried forward is more than 200 m or
-  50 m in height off;
+* one position every 20 seconds while flying, never sooner;
 * nothing older than 30 seconds, and nothing queued: what cannot be sent at once is dropped;
 * nothing on the ground.
 
