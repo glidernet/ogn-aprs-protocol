@@ -179,7 +179,7 @@ It may send more often when it can tell that the path expected from the last sen
 
 On the ground, the same aircraft either stops sending or sends about one position a minute.
 
-OGN sets no total traffic limit per feeder. The limit is that 20-second minimum per aircraft.
+OGN sets no total traffic limit per feeder. The only limit is a 20-second minimum interval between position reports per aircraft.
 
 ## 11 Keep the connection
 
