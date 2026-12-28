@@ -111,7 +111,11 @@ still identifies them where it is shown.
 
 * Only for pilots who turned on both **Share my position while flying** and
   **Show me on OGN** in the app (both off by default).
-* Flying: at most one position every 8 s per pilot (about one every 10 s).
+* Flying: one position every 20 s per pilot at most. Sooner (never more than
+  one a second) only when the pilot leaves the path expected from the last
+  position sent: more than 150 m from where its track, ground speed and climb
+  rate put them, or more than 50 m above or below (a spiral dive, a big sink, a
+  sharp turn).
 * After landing: one position with `FNT79`. If the pilot then chooses a ground
   status (a ride, help…), one position when chosen and then about one a minute
   while it asks for something; changing it back to "landed well" sends one more,
