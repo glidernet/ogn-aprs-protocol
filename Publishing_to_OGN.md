@@ -17,7 +17,7 @@ Both designs use the same sentences, the same password, and the same rate. The p
 
 An app that expects around 100 simultaneous connected users, or more, uses the central server from the start. An app that began with one APRS-IS connection per device switches to that central server once it exceeds roughly 100 simultaneous connected users.
 
-OGN sets no total traffic limit per feeder. Each aircraft still keeps to the 20-second minimum position interval in section 10.
+OGN sets no total traffic limit per feeder. Each aircraft still keeps to the rate limits in section 10.
 
 ## 2 Describe the protocol
 
@@ -179,7 +179,7 @@ It may send more often when it can tell that the path expected from the last sen
 
 On the ground, the same aircraft either stops sending or sends about one position a minute.
 
-OGN sets no total traffic limit per feeder. The only limit is a 20-second minimum interval between position reports per aircraft.
+OGN sets no total traffic limit per feeder; only the per-aircraft rate limits above apply.
 
 ## 11 Keep the connection
 
