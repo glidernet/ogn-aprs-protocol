@@ -15,9 +15,9 @@ A feeder can be built in either of two ways.
 
 Both designs use the same sentences, the same password, and the same rate. The preferred design keeps that connection in one place.
 
-An app that expects around 100 simultaneous connected users, or more, uses the central server from the start. An app that began with one APRS-IS connection per device switches to that central server once it exceeds roughly 100 simultaneous connected users.
+An app that expects around 100 simultaneously tracked or connected devices, or more, uses a central server or proxy from the start. Once an app exceeds roughly 100 simultaneously tracked or connected devices, it must push data through that central server or proxy. Direct per-device APRS-IS connections are for apps below that scale.
 
-OGN sets no total traffic limit per feeder. Each aircraft still keeps to the rate limits in section 10.
+That central server or proxy has no total message-rate limit. Only the per-aircraft rate limits in section 10 apply.
 
 ## 2 Describe the protocol
 
@@ -179,7 +179,7 @@ It may send more often when it can tell that the path expected from the last sen
 
 On the ground, the same aircraft either stops sending or sends about one position a minute.
 
-OGN sets no total traffic limit per feeder; only the per-aircraft rate limits above apply.
+A central server or proxy has no total message-rate limit. Only the per-aircraft rate limits above apply.
 
 ## 11 Keep the connection
 
