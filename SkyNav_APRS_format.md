@@ -56,7 +56,10 @@ Fields:
 * `084000h` the UTC time the phone measured that fix (section 3)
 * `1847.11N/07327.12E` position, `/` symbol table, symbol `g`; `!W86!` the third
   decimal of the minutes
-* `245/015` course over ground (degrees) and ground speed (knots)
+* `245/015` course over ground (degrees) and ground speed (knots). In flight the speed
+  is the distance from the pilot's previous position over the time between the two
+  fixes (the positions this sentence and the one before carry), so it agrees with the
+  track; on the ground it is the phone's GPS speed
 * `A=004429` GPS altitude in feet (section 3)
 * `id1CA51E3C` details byte and address: address type 0 (random, section 4),
   aircraft type 7 paraglider (`id18…` for a hang glider, 6), stealth and no-track 0
@@ -73,7 +76,8 @@ Fields:
     call — chosen by the pilot in the app after landing; the last two are asked
     once more before they are sent
 * `Name="Asha Rao"` the pilot's name as they entered it in the app (printable
-  characters only, at most 32), as FANET devices send it
+  characters only, at most 32), as FANET devices send it. Sent on a pilot's first
+  sentence and then at most once every 5 minutes, not on every position
 
 Not sent: signal strength, frequency offset and bit errors (nothing is received
 by radio), turn rate and GPS accuracy (not yet measured by the app).
@@ -107,7 +111,7 @@ still identifies them where it is shown.
 
 * Only for pilots who turned on both **Share my position while flying** and
   **Show me on OGN** in the app (both off by default).
-* Flying: at most one position every 20 s per pilot.
+* Flying: at most one position every 8 s per pilot (about one every 10 s).
 * After landing: one position with `FNT79`. If the pilot then chooses a ground
   status (a ride, help…), one position when chosen and then about one a minute
   while it asks for something; changing it back to "landed well" sends one more,
