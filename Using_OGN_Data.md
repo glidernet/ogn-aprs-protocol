@@ -149,3 +149,7 @@ Attribute the data to the Open Glider Network.
 The 24-hour rule applies to both the traffic data and a local copy of the DDB. Neither is redistributed or publicly archived beyond 24 hours. A local DDB copy is refreshed at least within that same window, as section 3 requires.
 
 OGN data is provided for informational and situational-awareness purposes only. It is not certified for collision avoidance, navigation, or air traffic control.
+
+## 6 Contribute back
+
+If an application uses OGN data, it is fair and encouraged to contribute back to the OGN community. That can mean feeding its own tracking positions back into OGN, following [Publishing_to_OGN.md](Publishing_to_OGN.md), promoting the installation of OGN receivers, or both.
