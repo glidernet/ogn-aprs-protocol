@@ -15,9 +15,9 @@ A feeder can be built in either of two ways.
 
 Both designs use the same sentences, the same password, and the same rate. The preferred design keeps that connection in one place.
 
-An app that expects around 100 simultaneously tracked or connected devices, or more, uses a central server or proxy from the start. Once an app exceeds roughly 100 simultaneously tracked or connected devices, it must push data through that central server or proxy. Direct per-device APRS-IS connections are for apps below that scale.
+Direct per-device APRS-IS connections are acceptable only up to roughly 100 simultaneously tracked or connected devices. A central server, app server, or proxy that collects every device's data and pushes it to OGN over a single connection is strongly recommended anyway, including below 100 devices. Once an app exceeds roughly 100 simultaneously tracked or connected devices, it must use that central server, app server, or proxy.
 
-That central server or proxy has no total message-rate limit. Only the per-aircraft rate limits in section 10 apply.
+That central server, app server, or proxy has no total message-rate limit. Only the per-aircraft rate limits in section 10 apply.
 
 ## 2 Describe the protocol
 
@@ -179,7 +179,7 @@ It may send more often when it can tell that the path expected from the last sen
 
 On the ground, the same aircraft either stops sending or sends about one position a minute.
 
-A central server or proxy has no total message-rate limit. Only the per-aircraft rate limits above apply.
+A central server, app server, or proxy has no total message-rate limit. Only the per-aircraft rate limits above apply.
 
 ## 11 Keep the connection
 
