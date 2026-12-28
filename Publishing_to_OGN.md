@@ -6,6 +6,8 @@ Write the protocol down in this repository, exercise it on the test network, and
 
 The position fields are the ones in the OGN aircraft messages, for example [valid_messages/APRS_aircraft.txt](valid_messages/APRS_aircraft.txt), and in the OGN receiver messages in [valid_messages/OGNSDR_TCPIPmsgs.txt](valid_messages/OGNSDR_TCPIPmsgs.txt).
 
+A feeder developer is invited to join the [Open Glider Network Google Group](https://groups.google.com/g/openglidernetwork). Joining is not mandatory. It is strongly recommended, for announcements, protocol updates, and community discussion. When requesting to join, briefly specify why, for example which app or project the request is for.
+
 ## 1 Two designs
 
 A feeder can be built in either of two ways.
