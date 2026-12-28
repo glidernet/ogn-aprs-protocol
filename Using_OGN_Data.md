@@ -44,6 +44,8 @@ For a small setup, under about 10 users or devices, each client may open its own
 
 ## 2 Parsing messages and deduplication
 
+The OGN APRS servers provide standard APRS messages extended with OGN-flavored comment fields. Some fields and format details can be specific to each TOCALL. The TOCALL list is in [tocalls.txt](tocalls.txt). Per-TOCALL specifications and example sentences live in this repository, for example [XCSoar_APRS_format.md](XCSoar_APRS_format.md), [valid_messages/](valid_messages/), and [aprsmsgs.txt](aprsmsgs.txt).
+
 Parse the stream with an established parser such as [python-ogn-client](https://github.com/glidernet/python-ogn-client) (`pip3 install ogn-client`). Ad-hoc regular expressions miss TOCALLs, extra fields, and path variants that already appear on the feed.
 
 A client receives sentences of this form. The path has already been rewritten by the server:
