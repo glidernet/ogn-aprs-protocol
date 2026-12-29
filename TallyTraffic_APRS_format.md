@@ -38,9 +38,9 @@ Only existing OGN fields are used; this feeder adds none.
 - `238/080`: ground track in degrees, ground speed in knots.
 - `/A=002008`: altitude above the geoid, in feet.
 - `!W97!`: third decimal of the minutes of latitude and longitude.
-- `id20F3A7C1`: `STttttaa` then the address. `S` is always 0. `T` (no-tracking) is
-  set when the owner asks for it. `tttt` is the aircraft type chosen by the owner
-  (powered aircraft by default) and the APRS symbol follows it.
+- `id20F3A7C1`: `STttttaa` then the address. `S` and `T` are always 0. `tttt` is
+  the aircraft type chosen by the owner (powered aircraft by default) and the APRS
+  symbol follows it.
 - `+276fpm`: climb rate.
 
 ## Identity
@@ -57,6 +57,14 @@ Only existing OGN fields are used; this feeder adds none.
 `ICA` plus the address for an ICAO address (type 1) and `FLR` plus the ID for a
 FLARM ID (type 2), as OGN receivers name them, so that both sources are
 deduplicated. `TLY` plus the address for random and OGN IDs (types 0 and 3).
+
+## No tracking
+
+An aircraft that refuses tracking is not published at all, rather than sent with
+the `T` bit set. Publishing needs the owner's opt-in. An ICAO address, FLARM ID
+or OGN ID marked `TRACKED=N` in the Device Database gets no position either.
+While no copy of the database less than 24 hours old is available, only aircraft
+with a random address are published.
 
 ## When a position is sent
 
