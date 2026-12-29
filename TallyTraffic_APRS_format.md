@@ -8,7 +8,7 @@ forwards it over a single APRS-IS connection.
 | --------------- | ----------------------------------------------------- |
 | APRS-IS login   | `TALLYTFC`                                            |
 | TOCALL          | `OGNTLY`                                              |
-| Source callsign | `TLY` followed by the six-digit aircraft address      |
+| Source callsign | `ICA`, `FLR` or `TLY`, then the six-digit address     |
 | Path            | `qOR`                                                 |
 | Software        | `TallyTraffic 1.0`                                    |
 | Data source     | GNSS fix of the tracker, nothing received by radio    |
@@ -51,6 +51,12 @@ Only existing OGN fields are used; this feeder adds none.
   that ID, address type 3. Accepted range: `F10000` to `F9FFFF`.
 - Otherwise: a random address in `F10000` to `F9FFFF`, address type 0, kept for
   one flight and drawn again after 30 minutes without a position.
+
+## Source callsign
+
+`ICA` plus the address for an ICAO address (type 1) and `FLR` plus the ID for a
+FLARM ID (type 2), as OGN receivers name them, so that both sources are
+deduplicated. `TLY` plus the address for random and OGN IDs (types 0 and 3).
 
 ## When a position is sent
 
