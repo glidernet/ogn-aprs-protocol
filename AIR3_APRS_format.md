@@ -13,9 +13,11 @@ on this path, so the fields that only a receiver can know (signal strength, freq
 errors) are not sent.
 
 TOCALL: `OGAIR3`
-Callsign: `AI3` + the six hex digits of the address sent (see "Address")
-Path: `qOR`
-Symbol: `/'`
+Callsign: the prefix of the address type + the six hex digits of the address sent (see "Address"):
+`FLR` for a FLARM address (`ICA` for an ICAO address), so that it deduplicates with the radio
+reception of the same device, and `AI3` for a random address
+Path: `qAS,AIR3LIVE`
+Symbol: `/g` for paragliders and hang gliders, `/'` otherwise
 
 ## Login
 
@@ -26,13 +28,13 @@ opened again 30 s after it is lost.
 
 ## Position
 
-    AI30A1234>OGAIR3,qOR:/120020h4551.54N/00611.43E'046/016/A=004961 !W00! id1E0A1234 +118fpm
+    FLR0A1234>OGAIR3,qAS,AIR3LIVE:/120020h4551.54N/00611.43Eg046/016/A=004961 !W00! id1E0A1234 +118fpm
 
 Fields:
 
 - `120020h` the time of the GPS fix, UTC (not the time it was received or sent)
 - `4551.54N/00611.43E` and `!W00!` the position, with the third decimal of the minutes in the
-  `!Wxy!` extension
+  `!Wxy!` extension, and the `/g` symbol
 - `046/016` course over ground and ground speed in knots, computed from the previous position
   sent for this pilot (both 0 for the first position of a session, or after a gap)
 - `A=004961` altitude above the geoid in feet: the GPS altitude above mean sea level given by
@@ -60,7 +62,7 @@ One address per pilot, chosen by the server in this order:
 
 ## Pilot name
 
-    AI30A1234>OGAIR3,qOR:>120140h Name="Example Pilot"
+    FLR0A1234>OGAIR3,qAS,AIR3LIVE:>120140h Name="Example Pilot"
 
 A status beacon with the name of the pilot's AIR³ account, at most every 5 minutes, and only if
 the pilot agreed to be shown with his name on the public AIR³ live map. Plain ASCII (accents
