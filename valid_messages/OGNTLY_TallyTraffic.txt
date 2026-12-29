@@ -1,0 +1,18 @@
+# The following beacons are examples of the Tally Traffic APRS format, tocall OGNTLY.
+# Tally Traffic (https://tally-traffic.com) is a traffic display and tracker for
+# ultralight and light aviation. Format: TallyTraffic_APRS_format.md
+# source: https://github.com/glidernet/ogn-aprs-protocol
+#
+# These are the sentences the Tally Traffic server SENDS over its single APRS-IS
+# connection (path ending in qOR). Clients receive them as ...,qAS,TALLYTFC:
+#
+# The source callsign is ICA or FLR for an ICAO or FLARM address, TLY otherwise.
+# Positions and addresses are made up. In order: two positions of one flight with
+# a random address (type 0), a pilot-entered ICAO address (1), a FLARM ID (2) and a
+# DDB-registered OGN ID (3). The stealth and no-tracking bits are always 0.
+#
+TLYF3A7C1>OGNTLY,qOR:/094230h4927.25N\00206.76E^238/080/A=002008 !W97! id20F3A7C1 +276fpm
+TLYF3A7C1>OGNTLY,qOR:/094250h4927.00N\00206.17E^237/079/A=002100 !W93! id20F3A7C1 +276fpm
+ICA39ABCD>OGNTLY,qOR:/094310h4859.76N\00158.81E^092/093/A=001493 !W73! id2139ABCD +000fpm
+FLRDDA1B2>OGNTLY,qOR:/094330h4723.28N\00043.38E^005/064/A=001706 !W27! id22DDA1B2 -236fpm
+TLYF5C0DE>OGNTLY,qOR:/094350h4555.81N\00606.06E^184/071/A=004856 !W62! id23F5C0DE +394fpm
