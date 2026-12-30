@@ -1,6 +1,6 @@
 # The following beacons are examples of the Escola Catalana de Parapent Tracker APRS format, tocall OGNECP.
 # Tracker EscolaParapent.cat is a native iOS/Android paragliding flight computer and live-tracking app.
-# Its backend server forwards opted-in paraglider positions over a single APRS-IS connection (login ECPTRK).
+# Its backend server forwards paraglider positions (sharing on by default, pilots can turn it off) over a single APRS-IS connection (login ECPTRK).
 # source: https://github.com/glidernet/ogn-aprs-protocol (EcpTracker_APRS_format.md)
 #
 # These are the sentences the ECP Tracker server SENDS (path ending in qOR).

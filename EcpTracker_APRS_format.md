@@ -2,9 +2,10 @@
 
 Tracker EscolaParapent.cat is a native iOS and Android flight computer and
 live-tracking app for paraglider and hike-and-fly pilots, operated by Escola
-Catalana de Parapent (`https://escolaparapent.cat`). With opt-in OGN sharing
-enabled, the ECP backend gateway forwards airborne paraglider positions to the
-Open Glider Network so gliders, general aviation aircraft, and rescue/safety
+Catalana de Parapent (`https://escolaparapent.cat`). While OGN sharing
+is enabled (on by default in flight, and pilots can turn it off), the ECP
+backend gateway forwards airborne paraglider positions to the Open Glider
+Network so gliders, general aviation aircraft, and rescue/safety
 networks can see them.
 
 This document describes what the ECP Tracker server sends. The feed starts on
@@ -98,8 +99,8 @@ the form APRS clients **receive** (`qAS,ECPTRK`).
 * **Aircraft type**: Paraglider (`7`, `id1F<HEX>` verified OGN / `id1C<HEX>`
   unregistered random / `id1E<HEX>` FLARM) by default, or Hang Glider (`6`,
   `id1B<HEX>` / `id18<HEX>` / `id1A<HEX>`) if configured by the pilot.
-* **Stealth and no-track**: both `0` when the pilot opts in to public OGN
-  conspicuity; if the pilot enables Private Flight or disables OGN sharing,
+* **Stealth and no-track**: both `0` while public OGN conspicuity is
+  enabled; if the pilot enables Private Flight or disables OGN sharing,
   the backend stops forwarding entirely.
 * No IMEI or device hardware identifier is sent.
 
