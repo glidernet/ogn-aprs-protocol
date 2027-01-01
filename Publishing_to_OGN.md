@@ -6,6 +6,8 @@ Write the protocol down in this repository, exercise it on the test network, and
 
 The position fields are the ones in the OGN aircraft messages, for example [valid_messages/APRS_aircraft.txt](valid_messages/APRS_aircraft.txt), and in the OGN receiver messages in [valid_messages/OGNSDR_TCPIPmsgs.txt](valid_messages/OGNSDR_TCPIPmsgs.txt).
 
+A feeder developer is invited to join the [Open Glider Network Google Group](https://groups.google.com/g/openglidernetwork). Joining is not mandatory. It is strongly recommended, for announcements, protocol updates, and community discussion. When requesting to join, briefly specify why, for example which app or project the request is for.
+
 ## 1 Two designs
 
 A feeder can be built in either of two ways.
@@ -14,6 +16,10 @@ A feeder can be built in either of two ways.
 * Each tracker sends its positions to the feeder's server, and that server sends them on to the OGN APRS servers. This is the preferred design. The trackers never connect to OGN. One server holds the APRS connection, applies the rules below, and forwards the positions.
 
 Both designs use the same sentences, the same password, and the same rate. The preferred design keeps that connection in one place.
+
+For a small setup, under about 10 devices, direct per-device APRS-IS connections are fine, and a central server is not needed. Direct connections remain acceptable up to roughly 100 simultaneously tracked or connected devices. As an app grows toward that scale, a central server, app server, or proxy that collects every device's data and pushes it to OGN over a single connection is recommended. Above roughly 100 simultaneous devices, that central server, app server, or proxy is required.
+
+That central server, app server, or proxy has no total message-rate limit. Only the per-aircraft rate limits in section 10 apply.
 
 ## 2 Describe the protocol
 
@@ -84,6 +90,14 @@ The tracker carries that instant with the fix. The feeder copies it through unch
 
 The time the feeder received the position is a different instant, and so is the time the feeder sends the sentence. Either of those, written in place of the measurement time, publishes the right place at the wrong time. The track then sits seconds or minutes away from where the aircraft actually was. Both of those clocks stay out of the sentence.
 
+A late or buffered position, for example after a connectivity outage, is welcome. The timestamp still names the measurement time of that fix. That measurement time stays within 24 hours of the time the sentence is sent. `HHMMSS` wraps at 24 hours, so a safety margin inside that window is recommended.
+
+OGN is interested in any flying traffic, including FLARM and FANET positions that a pilot's instrument heard where no OGN receiver is in range. When a receiver forwards a message that came from a relayed device, the path carries `RELAY*` before `qOR`, the same way OGN Tracker does:
+
+```
+FLRDD9C70>OGNxxx,RELAY*,qOR:/094124h4848.78N/01708.33E'000/000/A=000397 !W15! id06DD9C70 +099fpm +0.0rot 24.5dB 0e -1.4kHz gps10x15
+```
+
 ## 6 Altitude
 
 The `A=` field is the height above the geoid, written in feet. It approximates altitude above mean sea level. The ellipsoid is WGS84, the datum a GPS uses.
@@ -105,17 +119,51 @@ A radio reception also carries signal-to-noise in `dB`, corrected bit errors in 
 
 A value that none of these fields already carries may be added as a field specific to this tracker. The protocol document names that field, gives its unit, and shows it in an example sentence. When an existing field already carries the same information, that is the field to send.
 
+Full detail such as `Name="..."` stays off most position packets. Either include that detail on a position packet about every 5 minutes, or send it in a separate `>` status message, as `OGNFNT` does, and then no more than once every 5 minutes:
+
+```
+FNT1118C1>OGNxxx,qOR:>191924h Name="FlrmAIC"
+```
+
+Metadata pulled from the OGN Device Database (`reg`, `cn`, `type`) stays out of the APRS packets. User-entered metadata may be broadcast only when that value is not already present in the DDB.
+
+Aircraft type sits in bits 2-5 of the `id` detail byte. The APRS symbol follows that type. Common values, matching the symbols OGN receivers send. In [aprsmsgs.txt](aprsmsgs.txt), gliders use `/'`, FANET and other paragliders use `/g`, powered aircraft and jets often use `\^`, and UAVs use `/'`:
+
+| Aircraft | Type | Symbol |
+| --- | --- | --- |
+| unknown | `0` | `/z` |
+| glider or motor glider | `1` | `/'` |
+| tow plane | `2` | `/'` |
+| helicopter | `3` | `/X` |
+| parachute | `4` | `/g` |
+| drop plane | `5` | `\^` |
+| hang glider | `6` | `/g` |
+| paraglider | `7` | `/g` |
+| powered aircraft | `8` | `\^` |
+| jet | `9` | `\^` |
+| balloon | `B` | `/O` |
+| UAV | `D` | `/'` |
+| ground support | `E` | `/z` |
+
+A paramotor uses paraglider (`7`, `/g`) when no better type fits.
+
 ## 8 Identity
 
-A tracked device uses one of three address types: ICAO, FLARM, or OGN. The two low bits of the `id` detail byte carry that type: `1` for ICAO, `2` for FLARM, `3` for OGN. The six hex digits after that byte are the address.
+A tracked device uses one of four address types: random, ICAO, FLARM, or OGN. The two low bits of the `id` detail byte carry that type: `0` for random, `1` for ICAO, `2` for FLARM, `3` for OGN. The six hex digits after that byte are the address. OGN has no separate FANET address type. A FANET device is sent with type FLARM (`2`), as OGN receivers send it.
 
-An aircraft with an ICAO address assigned by an authority uses that address and type ICAO. An aircraft with a FLARM address uses that address and type FLARM. An aircraft with neither uses an OGN address and type OGN.
+An aircraft with an ICAO address assigned by an authority uses that address and type ICAO. An aircraft with a FLARM address uses that address and type FLARM. When a pilot provides a FLARM or ICAO ID, the feeder uses that ID and the matching address type, so OGN can deduplicate the traffic with what receivers already hear.
+
+OGN assigns no dedicated device-ID range to a feeder app. The feeder follows the existing allocation rules.
+
+An aircraft with neither an ICAO nor a FLARM ID, and whose device is not registered, uses a random ID and address type `0`. That random ID lies outside the ranges assigned to ICAO addresses and outside the ranges assigned to FLARM addresses.
+
+A feeder-assigned OGN device ID (address type `3`) is used only when both of these hold: the ID lies outside the ICAO and FLARM ranges, and that ID is registered on [ddb.glidernet.org](https://ddb.glidernet.org/) for that aircraft. Registration is what limits duplicate IDs.
+
+There is no DDB API. Each pilot registers their own device on `ddb.glidernet.org`.
 
 When several tracking devices ride in the same aircraft, they send that same address and the same address type. The positions then belong to one aircraft.
 
 A device that has a hardware identifier, such as an IMEI, may send it as an extra field on a position sentence. It does not need to be on every sentence. About once every 5 minutes, on a position that is being sent anyway, is enough. When several devices share one OGN, FLARM, or ICAO address and report different positions, that hardware identifier shows which device sent which position. The protocol document names the field.
-
-An OGN address is six hex digits that pass two checks. It is not already registered in the [OGN Device Database](https://ddb.glidernet.org/). It lies outside the ranges assigned to ICAO addresses and outside the ranges assigned to FLARM addresses.
 
 ## 9 Track devices that are flying
 
@@ -123,7 +171,7 @@ OGN tracks devices that are flying. A feeder sends those positions.
 
 Boats, cars, and other vehicles that are not aircraft stay off the feed. A tracker in a trailer or in a car stays off the feed too. When the feeder cannot tell well enough to leave that position out, it marks the sentence as ground support in the APRS extra fields: aircraft type `E` in the `id` field, and the APRS symbol `z`. The same aircraft uses its flying type and its flying symbol again once it is in the air.
 
-An aircraft tracker that is on the ground may still send. That position can locate a crashed aircraft. On the ground the feeder sends about one position a minute.
+Once landed, or otherwise on the ground, the feeder either stops sending or slows to about one position a minute. A ground position can still locate a crashed aircraft.
 
 ## 10 How often to send
 
@@ -131,7 +179,9 @@ While the aircraft is flying, a feeder sends at most one position every 20 secon
 
 It may send more often when it can tell that the path expected from the last sent position, carried forward over those 20 seconds, lies far from the real path. A very high sink rate is one such case. The shorter interval still stops at one position per second.
 
-On the ground, the same aircraft sends about one position a minute.
+On the ground, the same aircraft either stops sending or sends about one position a minute.
+
+A central server, app server, or proxy has no total message-rate limit. Only the per-aircraft rate limits above apply.
 
 ## 11 Keep the connection
 
@@ -158,4 +208,12 @@ The test network uses every port you use, plus 1000. A feeder publishes on port 
 
 Send the feed to the test port first. The sentences there are the ones described in your protocol document: destination TOCALL, path `qOR`, no copy of your login name, and a timestamp equal to the measurement time of that fix. A sentence stamped with the time it was received, or the time it was sent, is wrong on the test network as well.
 
-Once the feeder has been publishing to the test server for some days, and the pull request for the protocol is ready, email [contact@glidernet.org](mailto:contact@glidernet.org) and ask OGN to validate the content. The production port comes after that validation.
+Once the feeder has been publishing to the test server for some days, and the pull request for the protocol is ready, email [contact@glidernet.org](mailto:contact@glidernet.org) and ask OGN to validate the content. Validation on test port **15580** requires real flight traffic. The production port comes after that validation.
+
+Test server connection details are shared by email only. They stay out of public GitHub pull request comments.
+
+## 13 Data usage and privacy
+
+A feeder that keeps OGN traffic, or a local copy of the DDB, applies the 24-hour rule to both. Traffic data and that local DDB copy stay no longer than 24 hours.
+
+When the feeder displays OGN traffic, it follows the Device Database privacy choices. An aircraft absent from the DDB may be shown anonymously: type, position, altitude, and track only, with no identifier. A device with no-tracking, in the DDB or in the beacon, is hidden. A device with no identification stays anonymous.
